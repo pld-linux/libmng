@@ -161,8 +161,8 @@ mngplay - przeglądarka plików MNG oparta na SDL.
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
+%patch -P0 -p1
+%patch -P1 -p1
 
 %build
 cp makefiles/{Makefile.am,configure.ac} .
