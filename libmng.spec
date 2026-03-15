@@ -11,13 +11,14 @@ Summary(uk.UTF-8):	Бібліотека функцій для роботи з ф
 Summary(ru.UTF-8):	Библиотека функций для работы с файлами в формате MNG
 Name:		libmng
 Version:	2.0.3
-Release:	3
+Release:	4
 License:	BSD-like
 Group:		Libraries
 Source0:	http://downloads.sourceforge.net/libmng/%{name}-%{version}.tar.xz
 # Source0-md5:	e9e899adb1b681b17f14d91e261878c5
 Patch0:		%{name}-automake.patch
 Patch1:		%{name}-gcc4.patch
+Patch2:		%{name}-contribs-fixes.patch
 URL:		http://www.libmng.com/
 BuildRequires:	autoconf >= 2.65
 BuildRequires:	automake >= 1.3
@@ -163,6 +164,7 @@ mngplay - przeglądarka plików MNG oparta na SDL.
 %setup -q
 %patch -P0 -p1
 %patch -P1 -p1
+%patch -P2 -p1
 
 %build
 cp makefiles/{Makefile.am,configure.ac} .

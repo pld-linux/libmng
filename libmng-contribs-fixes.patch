@@ -1,0 +1,86 @@
+--- libmng-2.0.3/contrib/gcc/fbmngplay/console.c.orig	2014-08-02 06:00:37.000000000 +0200
++++ libmng-2.0.3/contrib/gcc/fbmngplay/console.c	2026-03-15 02:04:29.006571353 +0100
+@@ -13,6 +13,7 @@
+ */
+
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <unistd.h>
+ #include <fcntl.h>
+ #include <errno.h>
+--- libmng-2.0.3/contrib/gcc/fbmngplay/mng.h.orig	2014-08-02 06:00:37.000000000 +0200
++++ libmng-2.0.3/contrib/gcc/fbmngplay/mng.h	2026-03-15 02:04:30.779904686 +0100
+@@ -17,9 +17,9 @@
+
+ extern mngstuff *mng;
+
+-extern inline void mdelay(unsigned long msec);
+-extern mng_ptr mngalloc(mng_uint32 size);
+-extern void mngfree(mng_ptr p, mng_uint32 size);
++extern void mdelay(unsigned long msec);
++extern mng_ptr mngalloc(mng_size_t size);
++extern void mngfree(mng_ptr p, mng_size_t size);
+ extern mng_bool mngopenstream(mng_handle mng);
+ extern mng_bool mngclosestream(mng_handle mng);
+ extern mng_bool mngreadstream( mng_handle mng, mng_ptr buffer, mng_uint32 size, mng_uint32 * bytesread);
+--- libmng-2.0.3/contrib/gcc/fbmngplay/mng.c.orig	2014-08-02 06:00:37.000000000 +0200
++++ libmng-2.0.3/contrib/gcc/fbmngplay/mng.c	2026-03-15 02:04:35.656571352 +0100
+@@ -22,7 +22,7 @@
+ unsigned char *bufferstream;
+ unsigned long bufferpos = 0, buffersize = 0;
+
+-inline void mdelay(unsigned long msec)
++void mdelay(unsigned long msec)
+ {
+ 	usleep(msec * 1000);
+ }
+@@ -30,13 +30,13 @@
+ /* callbacks for the mng decoder */
+
+ /* memory allocation; data must be zeroed */
+-mng_ptr mngalloc(mng_uint32 size)
++mng_ptr mngalloc(mng_size_t size)
+ {
+ 	return (mng_ptr) calloc(1, size);
+ }
+
+ /* memory deallocation */
+-void mngfree(mng_ptr p, mng_uint32 size)
++void mngfree(mng_ptr p, mng_size_t size)
+ {
+ 	free(p);
+ 	return;
+@@ -72,7 +72,14 @@
+ 			return MNG_TRUE;
+ 		}
+ 		buffersize = len;
+-		fread(bufferstream, 1, len, mymng->file);
++		if (fread(bufferstream, 1, len, mymng->file) != len) {
++			free(bufferstream);
++			bufferstream = NULL;
++			buffersize = 0;
++			fprintf(stderr, "error reading file into buffer\n");
++			buffered = 0;
++			return MNG_TRUE;
++		}
+ 		bufferpos = 0;
+ 		fclose(mymng->file);
+ 		mymng->file = NULL;
+--- libmng-2.0.3/contrib/gcc/sdl-mngplay/mngplay.c.orig	2014-08-02 06:00:37.000000000 +0200
++++ libmng-2.0.3/contrib/gcc/sdl-mngplay/mngplay.c	2026-03-15 02:10:00.000000000 +0100
+@@ -47,13 +47,13 @@
+ /* callbacks for the mng decoder */
+
+ /* memory allocation; data must be zeroed */
+-mng_ptr mymngalloc(mng_uint32 size)
++mng_ptr mymngalloc(mng_size_t size)
+ {
+ 	return (mng_ptr)calloc(1, size);
+ }
+
+ /* memory deallocation */
+-void mymngfree(mng_ptr p, mng_uint32 size)
++void mymngfree(mng_ptr p, mng_size_t size)
+ {
+ 	free(p);
+ 	return;
