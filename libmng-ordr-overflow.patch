@@ -1,0 +1,12 @@
+# CVE-2026-112008: ORDR entries are 8 bytes in memory but were sized by the 5-byte on-wire records (heap overflow)
+--- libmng-2.0.3/libmng_chunk_io.c
++++ libmng-2.0.3/libmng_chunk_io.c
+@@ -7112,7 +7112,7 @@
+       mng_ordr_entryp pEntry;
+       mng_uint8p      pTemp = pRawdata;
+       
+-      MNG_ALLOC (pData, pEntry, iRawlen);
++      MNG_ALLOC (pData, pEntry, (iRawlen / 5) * sizeof (mng_ordr_entry));
+ 
+       ((mng_ordrp)*ppChunk)->pEntries = pEntry;
+ 
